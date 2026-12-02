@@ -35,6 +35,10 @@ main{max-width:1100px;margin:auto;padding:14px 18px 40px}
 .card.done{opacity:.55}
 .card.done .name{text-decoration:line-through}
 .top{display:flex;gap:10px;align-items:flex-start}
+.pic{display:block;aspect-ratio:1/1;background:#fff;border-radius:12px;display:grid;place-items:center;overflow:hidden;border:1px solid var(--line)}
+.pic img{width:100%;height:100%;object-fit:contain;padding:8px}
+.pic .fb{font-size:3.2rem;display:none}
+.pic.nofoto img{display:none}.pic.nofoto .fb{display:block}
 .emo{font-size:1.8rem;line-height:1;flex:none;width:44px;height:44px;display:grid;place-items:center;background:var(--chip);border-radius:12px}
 .name{font-weight:650;font-size:1rem;margin:0}
 .meta{display:flex;flex-wrap:wrap;gap:6px;font-size:.78rem}
@@ -135,10 +139,17 @@ function renderChips(){
   el.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{state.cat=b.dataset.k;renderChips();render()});
 }
 
+// Image produit servie directement par Amazon (widget officiel Partenaires)
+const img=ref=>`https://ws-eu.amazon-adsystem.com/widgets/q?_encoding=UTF8&ASIN=${ref}&Format=_SL400_&ID=AsinImage&MarketPlace=FR&ServiceVersion=20070822&WS=1`;
+
 function card(t){
   const c=CATS[t.cat];
   const isDone=done.has(t.ref);
   return `<article class="card${isDone?" done":""}">
+    <a class="pic" href="https://www.amazon.fr/dp/${t.ref}" target="_blank" rel="noopener">
+      <img loading="lazy" alt="${t.name.replace(/"/g,'&quot;')}" src="${img(t.ref)}" onload="if(this.naturalWidth<20)this.parentNode.classList.add('nofoto')" onerror="this.parentNode.classList.add('nofoto')">
+      <span class="fb">${c.emo}</span>
+    </a>
     <div class="top"><div class="emo">${c.emo}</div><h3 class="name">${t.name}</h3></div>
     <div class="meta">
       <span class="tag age">dès ${t.age} ans</span>
